@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bienvenido a Flask</h1>
+            <p class="subtitle">Aplicación web moderna con Flask</p>
+        </header>
+
+        <main>
+            <!-- Sección de información -->
+            <section class="section">
+                <h2>Información</h2>
+                <p>Esta es una aplicación web construida con Flask, un framework minimalista de Python.</p>
+            </section>
+
+            <!-- Sección de formulario -->
+            <section class="section">
+                <h2>Formulario de Prueba</h2>
+                <form id="dataForm" class="form">
+                    <div class="form-group">
+                        <label for="name">Nombre:</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Mensaje:</label>
+                        <textarea id="message" name="message" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn">Enviar</button>
+                </form>
+                <div id="response" class="response"></div>
+            </section>
+
+            <!-- Sección de datos -->
+            <section class="section">
+                <h2>Datos del API</h2>
+                <button id="fetchBtn" class="btn">Obtener Datos</button>
+                <div id="apiData" class="data-display"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 Flask App. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Obtener datos del API
+        document.getElementById('fetchBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/data');
+                const data = await response.json();
+                document.getElementById('apiData').innerHTML = `
+                    <div class="data-box">
+                        <p><strong>Mensaje:</strong> ${data.message}</p>
+                        <p><strong>Estado:</strong> ${data.status}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('apiData').innerHTML = '<p class="error">Error al obtener datos</p>';
+            }
+        });
+
+        // Enviar formulario
+        document.getElementById('dataForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                message: document.getElementById('message').value
+            };
+
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                document.getElementById('response').innerHTML = `
+                    <div class="success-box">
+                        <p>✓ Datos procesados correctamente</p>
+                        <p><strong>Nombre:</strong> ${result.received.name}</p>
+                    </div>
+                `;
+                
+                // Limpiar formulario
+                document.getElementById('dataForm').reset();
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('response').innerHTML = '<p class="error">Error al procesar datos</p>';
+            }
+        });
+    </script>
+</body>
+</html>
